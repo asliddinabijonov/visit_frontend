@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { loginUser } from "../api/visitApi";
+import { loginUser, persistAuthSession } from "../api/visitApi";
 import AppShell from "../components/layout/AppShell";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -22,6 +22,7 @@ const loginCopy = {
     backHome: "Bosh sahifaga qaytish",
     createAccount: "Yangi hisob yaratish",
     invalid: "Login yoki parol noto'g'ri.",
+    expired: "Sessiya tugadi. Qaytadan login qiling.",
     cardTitle: "Nima ochiladi",
     cardBody: "Saqlangan marshrutlar, tarixiy obidalar va immersive media bitta joyda bo'ladi.",
   },
@@ -37,6 +38,7 @@ const loginCopy = {
     backHome: "Back to home",
     createAccount: "Create account",
     invalid: "Invalid username or password.",
+    expired: "Your session expired. Please sign in again.",
     cardTitle: "What opens up",
     cardBody: "Saved routes, historic landmarks, and immersive media stay in one place.",
   },
@@ -67,6 +69,12 @@ function LoginPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    if (location.state?.sessionExpired) {
+      setStatus("error");
+      setMessage(copy.expired || loginCopy.uz.expired);
+      return;
+    }
+
     if (!location.state?.registered) {
       return;
     }
@@ -91,10 +99,11 @@ function LoginPage() {
 
     try {
       const data = await loginUser(form);
-      window.localStorage.setItem("visit-access-token", data.access);
-      window.localStorage.setItem("visit-refresh-token", data.refresh);
-      window.localStorage.setItem("visit-auth-username", form.username);
-      window.dispatchEvent(new Event("visit-auth-changed"));
+      persistAuthSession({
+        access: data.access,
+        refresh: data.refresh,
+        username: form.username,
+      });
       setStatus("success");
       setMessage(copy.success);
       window.setTimeout(() => navigate("/profile"), 500);

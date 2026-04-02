@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { fetchRegionFull, fetchRegions } from "../api/visitApi";
+import { Link, useParams } from "react-router-dom";
+import { createComment, fetchRegionFull, fetchRegions, getStoredAuthUsername, isAuthenticated } from "../api/visitApi";
 import StatusState from "../components/common/StatusState";
 import AppShell from "../components/layout/AppShell";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -25,6 +25,13 @@ function ServiceDetailPage() {
   const [item, setItem] = useState(null);
   const [status, setStatus] = useState("loading");
   const [imageIndex, setImageIndex] = useState(0);
+  const [commentForm, setCommentForm] = useState({ comment: "", rating: "5" });
+  const [commentStatus, setCommentStatus] = useState("idle");
+  const [commentMessage, setCommentMessage] = useState("");
+  const [authState, setAuthState] = useState({
+    isLoggedIn: isAuthenticated(),
+    username: getStoredAuthUsername(),
+  });
 
   useEffect(() => {
     let active = true;
@@ -77,6 +84,23 @@ function ServiceDetailPage() {
     setImageIndex(0);
   }, [slug, type, itemKey]);
 
+  useEffect(() => {
+    const syncAuth = () => {
+      setAuthState({
+        isLoggedIn: isAuthenticated(),
+        username: getStoredAuthUsername(),
+      });
+    };
+
+    window.addEventListener("visit-auth-changed", syncAuth);
+    window.addEventListener("storage", syncAuth);
+
+    return () => {
+      window.removeEventListener("visit-auth-changed", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
+
   const isMapUrl = (value) => {
     if (!value || typeof value !== "string") {
       return false;
@@ -126,6 +150,60 @@ function ServiceDetailPage() {
   const artefacts = type === "guides" && item?.artefaktlar ? item.artefaktlar : [];
   const dishes = type === "restaurants" && item?.taomlar ? item.taomlar : [];
   const schedule = item?.kunlar ? item.kunlar.split(",").map((day) => day.trim()).filter(Boolean) : [];
+  const resolveCommentTargetType = () => {
+    if (type === "restaurants") {
+      return "restoran";
+    }
+    if (type === "hotels") {
+      return "mehmonxona";
+    }
+    if (type === "guides") {
+      return "tarixiy_obida";
+    }
+    if (type === "tours" && item?.kind === "transport") {
+      return "transport";
+    }
+    if (type === "tours" && item?.kind === "guide") {
+      return "gid";
+    }
+    return "";
+  };
+
+  const handleCommentChange = (event) => {
+    const { name, value } = event.target;
+    setCommentForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleCommentSubmit = async (event) => {
+    event.preventDefault();
+    if (!item || !region) {
+      return;
+    }
+
+    setCommentStatus("loading");
+    setCommentMessage("");
+
+    try {
+      const createdComment = await createComment({
+        viloyat: region.id,
+        target_type: resolveCommentTargetType(),
+        object_id: item.id,
+        comment: commentForm.comment.trim(),
+        rating: Number(commentForm.rating),
+      });
+
+      setItem((current) => ({
+        ...current,
+        comments: [createdComment, ...(current?.comments || [])],
+      }));
+      setCommentForm({ comment: "", rating: "5" });
+      setCommentStatus("success");
+      setCommentMessage("Izoh saqlandi.");
+    } catch (error) {
+      setCommentStatus("error");
+      setCommentMessage(error.message || "Izoh yuborilmadi.");
+    }
+  };
 
   const translateDay = (day) => {
     const dayMap = {
@@ -330,14 +408,49 @@ function ServiceDetailPage() {
               <h2>{t("detail.comments")}</h2>
               <span className="comments-count">{comments.length}</span>
             </div>
+            {authState.isLoggedIn ? (
+              <form className="profile-form detail-comment-form" onSubmit={handleCommentSubmit}>
+                <div className="profile-form-grid compact">
+                  <label className="span-2">
+                    Izoh
+                    <textarea
+                      name="comment"
+                      value={commentForm.comment}
+                      onChange={handleCommentChange}
+                      placeholder={`${authState.username || "Foydalanuvchi"} sifatida izoh qoldiring`}
+                      required
+                    />
+                  </label>
+                  <label>
+                    Reyting
+                    <select name="rating" value={commentForm.rating} onChange={handleCommentChange}>
+                      {[5, 4, 3, 2, 1].map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <button type="submit" className="button button-primary small" disabled={commentStatus === "loading"}>
+                  {commentStatus === "loading" ? "Yuborilmoqda..." : "Izoh yuborish"}
+                </button>
+                {commentMessage && <p className={`form-message ${commentStatus}`}>{commentMessage}</p>}
+              </form>
+            ) : (
+              <p className="empty-note">
+                Comment yozish uchun <Link to="/login">login</Link> qiling.
+              </p>
+            )}
             {comments.length > 0 ? (
               <div className="comments-list comments-list-wide">
                 {comments.map((comment) => (
                   <article className="comment-card comment-card-wide" key={comment.id}>
                     <div className="comment-avatar" aria-hidden="true">
-                      {String(comment.user || "U").slice(0, 1)}
+                      {String(comment.user_name || "U").slice(0, 1).toUpperCase()}
                     </div>
                     <div className="comment-body">
+                      <strong>{comment.user_name || "Foydalanuvchi"}</strong>
                       <p>{comment.comment}</p>
                       <span>{t("detail.rating", { value: comment.rating || t("detail.ratingMissing") })}</span>
                     </div>

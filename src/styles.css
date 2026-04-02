@@ -395,6 +395,12 @@ button {
   color: rgba(255, 236, 204, 0.78);
 }
 
+.profile-section-copy {
+  margin: -4px 0 4px;
+  color: rgba(255, 236, 204, 0.68);
+  line-height: 1.5;
+}
+
 .profile-grid {
   display: grid;
   gap: 18px;
@@ -415,6 +421,7 @@ button {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
 }
 
 .profile-form-grid.compact {
@@ -425,6 +432,18 @@ button {
   display: grid;
   gap: 8px;
   color: rgba(255, 236, 204, 0.88);
+}
+
+.profile-field-panel {
+  align-content: start;
+  align-self: start;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 214, 128, 0.16);
+  background:
+    linear-gradient(180deg, rgba(13, 22, 46, 0.94), rgba(8, 14, 30, 0.9)),
+    radial-gradient(circle at top right, rgba(215, 161, 74, 0.12), transparent 38%);
+  box-shadow: inset 0 1px 0 rgba(255, 231, 188, 0.05);
 }
 
 .profile-form label.span-2 {
@@ -444,13 +463,129 @@ button {
   border-radius: 14px;
   border: 1px solid rgba(255, 214, 128, 0.18);
   color: #fff;
-  background: rgba(7, 14, 31, 0.9);
+  background: linear-gradient(180deg, rgba(7, 14, 31, 0.96), rgba(10, 18, 38, 0.9));
   font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.profile-form input::placeholder,
+.profile-form textarea::placeholder {
+  color: rgba(255, 236, 204, 0.34);
+}
+
+.profile-form input:focus,
+.profile-form select:focus,
+.profile-form textarea:focus {
+  outline: none;
+  border-color: rgba(255, 194, 92, 0.72);
+  box-shadow: 0 0 0 4px rgba(215, 161, 74, 0.14);
 }
 
 .profile-form textarea {
   min-height: 110px;
   resize: vertical;
+}
+
+.profile-checkbox-group {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 214, 128, 0.14);
+  background: linear-gradient(180deg, rgba(5, 12, 27, 0.88), rgba(8, 16, 34, 0.76));
+}
+
+.profile-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 214, 128, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.profile-checkbox-option:hover {
+  border-color: rgba(255, 214, 128, 0.2);
+  background: rgba(255, 214, 128, 0.06);
+  transform: translateY(-1px);
+}
+
+.profile-checkbox-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #d7a14a;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.profile-checkbox-option span {
+  font-size: 0.96rem;
+  color: rgba(255, 242, 216, 0.95);
+  white-space: nowrap;
+}
+
+.profile-checkbox-option:has(input:checked) {
+  border-color: rgba(255, 194, 92, 0.42);
+  background: linear-gradient(180deg, rgba(215, 161, 74, 0.16), rgba(215, 161, 74, 0.08));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.profile-choice-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  gap: 10px;
+  align-items: start;
+  padding: 2px 0 0;
+}
+
+.profile-choice-chip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 214, 128, 0.14);
+  background: linear-gradient(180deg, rgba(9, 17, 36, 0.96), rgba(12, 20, 42, 0.88));
+  color: rgba(255, 242, 216, 0.95);
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-choice-chip:hover {
+  border-color: rgba(255, 214, 128, 0.32);
+  background: linear-gradient(180deg, rgba(18, 28, 52, 0.98), rgba(12, 20, 42, 0.9));
+  transform: translateY(-1px);
+}
+
+.profile-choice-chip input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #d7a14a;
+  flex: 0 0 auto;
+}
+
+.profile-choice-chip span {
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-choice-chip:has(input:checked) {
+  border-color: rgba(255, 194, 92, 0.46);
+  background: linear-gradient(180deg, rgba(215, 161, 74, 0.18), rgba(215, 161, 74, 0.08));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
 }
 
 .profile-items {
@@ -462,6 +597,12 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  align-items: end;
+}
+
+.profile-inline-action {
+  align-self: end;
+  padding-bottom: 3px;
 }
 
 .profile-language-list {
@@ -481,24 +622,77 @@ button {
 .profile-upload-block {
   display: grid;
   gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 214, 128, 0.12);
+  background:
+    linear-gradient(180deg, rgba(11, 18, 37, 0.9), rgba(7, 13, 28, 0.84)),
+    radial-gradient(circle at left top, rgba(215, 161, 74, 0.08), transparent 34%);
 }
+
+.profile-upload-block input[type="file"] {
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 214, 128, 0.22);
+  background: rgba(8, 16, 35, 0.82);
+}
+
+.profile-upload-block input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 10px;
+  color: #1b1204;
+  background: linear-gradient(180deg, #ffd38c, #d7a14a);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 
 .profile-item-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: 16px;
+  padding: 18px;
   border-radius: 18px;
   border: 1px solid rgba(255, 214, 128, 0.12);
-  background: rgba(3, 8, 19, 0.76);
+  background:
+    linear-gradient(180deg, rgba(7, 14, 30, 0.92), rgba(4, 9, 21, 0.82)),
+    radial-gradient(circle at top right, rgba(215, 161, 74, 0.08), transparent 36%);
 }
 
 .profile-item-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-self: center;
+}
+
+.profile-item-copy {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 340px;
+}
+
+.profile-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-item-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 128, 0.14);
+  background: rgba(255, 214, 128, 0.06);
+  color: rgba(255, 242, 216, 0.88);
+  font-size: 0.92rem;
 }
 
 .profile-item-card h3 {

@@ -1,88 +1,126 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  createFeature,
   createLanguage,
   createOwnedResource,
   deleteOwnedResource,
   fetchCurrentUser,
   fetchDishes,
+  fetchFeatures,
   fetchLanguages,
   fetchOwnedResources,
   fetchRegions,
+  fetchTransportTypes,
   updateCurrentUser,
   updateOwnedResource,
   uploadImage,
 } from "../api/visitApi";
 import AppShell from "../components/layout/AppShell";
 
+const weekDays = [
+  { value: "dushanba", label: "Dushanba" },
+  { value: "seshanba", label: "Seshanba" },
+  { value: "chorshanba", label: "Chorshanba" },
+  { value: "payshanba", label: "Payshanba" },
+  { value: "juma", label: "Juma" },
+  { value: "shanba", label: "Shanba" },
+  { value: "yakshanba", label: "Yakshanba" },
+];
+
 const resourceConfig = {
   HOTEL_OWNER: {
     resource: "mehmonxonalar",
     title: "Mehmonxona profili",
     description: "Faqat o'zingizning mehmonxonalaringizni qo'shish, ko'rish va o'chirish mumkin.",
+    sectionTitle: "Mehmonxona ma'lumotlari",
+    listTitle: "Mening mehmonxonalarim",
+    emptyText: "Hozircha mehmonxona qo'shilmagan.",
+    uploadLabel: "Mehmonxona rasmlari",
     imageField: "images",
     imageMode: "multiple",
     fields: [
       { name: "title", label: "Nomi", required: true },
-      { name: "viloyat", label: "Viloyat", type: "select", required: true },
+      { name: "viloyat", label: "Viloyat", type: "select", optionsKey: "regions", required: true },
       { name: "description", label: "Tavsif", type: "textarea" },
       { name: "location", label: "Manzil" },
-      { name: "date", label: "Sana", type: "date" },
       { name: "phone_number", label: "Telefon" },
       { name: "email", label: "Email", type: "email" },
+      { name: "kunlar", label: "Ish kunlari", type: "checkbox-group" },
+      { name: "xususiyat", label: "Xususiyatlar", type: "multiselect", optionsKey: "features" },
     ],
   },
   RESTAURANT_OWNER: {
     resource: "restoranlar",
     title: "Restoran profili",
     description: "Faqat o'zingizning restoranlaringizni qo'shish, ko'rish va o'chirish mumkin.",
+    sectionTitle: "Restoran ma'lumotlari",
+    listTitle: "Mening restoranlarim",
+    emptyText: "Hozircha restoran qo'shilmagan.",
+    uploadLabel: "Restoran rasmlari",
     imageField: "images",
     imageMode: "multiple",
     fields: [
       { name: "title", label: "Nomi", required: true },
-      { name: "viloyat", label: "Viloyat", type: "select", required: true },
+      { name: "viloyat", label: "Viloyat", type: "select", optionsKey: "regions", required: true },
       { name: "description", label: "Tavsif", type: "textarea" },
       { name: "location", label: "Manzil" },
-      { name: "date", label: "Sana", type: "date" },
       { name: "phone_number", label: "Telefon" },
       { name: "email", label: "Email", type: "email" },
+      { name: "kunlar", label: "Ish kunlari", type: "checkbox-group" },
+      { name: "xususiyat", label: "Xususiyatlar", type: "multiselect", optionsKey: "features" },
     ],
   },
   TAXI_OWNER: {
     resource: "transportlar",
     title: "Taxi profili",
     description: "Faqat o'zingizning taxi xizmatlaringizni qo'shish, ko'rish va o'chirish mumkin.",
+    sectionTitle: "Taxi ma'lumotlari",
+    listTitle: "Mening taxi xizmatlarim",
+    emptyText: "Hozircha taxi xizmati qo'shilmagan.",
+    uploadLabel: "Taxi rasmi",
     imageField: "image",
     imageMode: "single",
     fields: [
       { name: "title", label: "Nomi", required: true },
-      { name: "viloyat", label: "Viloyat", type: "select", required: true },
+      { name: "viloyat", label: "Viloyat", type: "select", optionsKey: "regions", required: true },
       { name: "date", label: "Sana", type: "date" },
       { name: "phone_number", label: "Telefon" },
       { name: "email", label: "Email", type: "email" },
+      { name: "transport_turi", label: "Transport turi", type: "select", optionsKey: "transportTypes" },
+      { name: "xususiyat", label: "Xususiyat", type: "select", optionsKey: "features" },
     ],
   },
   GUIDE: {
     resource: "gidlar",
     title: "Gid profili",
     description: "Gid sifatida profilingizni to'liq to'ldiring, tillarni yangilang va mijozlarga o'zingiz haqingizda batafsil ma'lumot bering.",
+    sectionTitle: "Gid ma'lumotlari",
+    listTitle: "Mening gid profilim",
+    emptyText: "Gid profili hali to'ldirilmagan.",
+    uploadLabel: "Gid rasmi",
+    imageField: "image",
+    imageMode: "single",
+    directUpload: true,
     fields: [
-      { name: "title", label: "Mutaxassislik" },
-      { name: "bio", label: "O'zingiz haqingizda", type: "textarea" },
-      { name: "experience_years", label: "Tajriba (yil)", type: "number" },
-      { name: "viloyat", label: "Asosiy viloyat", type: "select" },
-      { name: "phone_number", label: "Telefon" },
+      { name: "title", label: "Mutaxassislik", required: true },
+      { name: "viloyat", label: "Asosiy viloyat", type: "select", optionsKey: "regions", required: true },
+      { name: "phone_number", label: "Telefon", required: true },
       { name: "country", label: "Davlat" },
       { name: "birthday", label: "Tug'ilgan sana", type: "date" },
-      { name: "telegram", label: "Telegram" },
-      { name: "instagram", label: "Instagram" },
     ],
     single: true,
   },
 };
 
 function buildInitialForm(fields) {
-  return fields.reduce((accumulator, field) => ({ ...accumulator, [field.name]: "" }), {});
+  return fields.reduce(
+    (accumulator, field) => ({
+      ...accumulator,
+      [field.name]: field.type === "multiselect" || field.type === "checkbox-group" ? [] : "",
+    }),
+    {},
+  );
 }
 
 function ProfilePage() {
@@ -97,6 +135,8 @@ function ProfilePage() {
   });
   const [regions, setRegions] = useState([]);
   const [languages, setLanguages] = useState([]);
+  const [features, setFeatures] = useState([]);
+  const [transportTypes, setTransportTypes] = useState([]);
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({});
   const [status, setStatus] = useState("loading");
@@ -106,6 +146,7 @@ function ProfilePage() {
   const [accountMessageType, setAccountMessageType] = useState("success");
   const [isSavingAccount, setIsSavingAccount] = useState(false);
   const [languageInput, setLanguageInput] = useState("");
+  const [featureInput, setFeatureInput] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [editingItemId, setEditingItemId] = useState(null);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
@@ -127,6 +168,12 @@ function ProfilePage() {
   const [uploadedDishImageItems, setUploadedDishImageItems] = useState([]);
 
   const config = user ? resourceConfig[user.role] : null;
+  const optionSets = {
+    regions,
+    languages,
+    features,
+    transportTypes,
+  };
 
   useEffect(() => {
     const token = window.localStorage.getItem("visit-access-token");
@@ -165,6 +212,17 @@ function ProfilePage() {
           return;
         }
 
+        const [featuresData, transportTypesData] = await Promise.all([
+          fetchFeatures(),
+          fetchTransportTypes(),
+        ]);
+        if (!active) {
+          return;
+        }
+
+        setFeatures(Array.isArray(featuresData) ? featuresData : []);
+        setTransportTypes(Array.isArray(transportTypesData) ? transportTypesData : []);
+
         const owned = await fetchOwnedResources(currentConfig.resource);
         if (!active) {
           return;
@@ -186,6 +244,7 @@ function ProfilePage() {
           setForm({
             ...initialProfileForm,
             ...currentItem,
+            kunlar: normalizeCheckboxValues(currentItem.kunlar),
           });
           syncUploadedImagesFromItem(currentItem, currentConfig);
         } else {
@@ -211,8 +270,13 @@ function ProfilePage() {
   }, [navigate]);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const { name, value, options, multiple } = event.target;
+    const nextValue = multiple
+      ? Array.from(options)
+          .filter((option) => option.selected)
+          .map((option) => Number(option.value))
+      : value;
+    setForm((current) => ({ ...current, [name]: nextValue }));
   };
 
   const handleDishChange = (event) => {
@@ -250,6 +314,79 @@ function ProfilePage() {
       .map((item) => item.trim())
       .filter(Boolean);
 
+  const getOptionList = (optionsKey) => optionSets[optionsKey] || [];
+  const normalizeCheckboxValues = (value) => {
+    if (Array.isArray(value)) {
+      return value;
+    }
+    if (typeof value === "string") {
+      return value.split(",").map((item) => item.trim()).filter(Boolean);
+    }
+    return [];
+  };
+
+  const getOptionLabel = (option, optionsKey) => {
+    if (optionsKey === "regions") {
+      return option.name;
+    }
+    if (optionsKey === "languages") {
+      return option.language_name;
+    }
+    if (optionsKey === "features") {
+      return option.turi;
+    }
+    if (optionsKey === "transportTypes") {
+      return option.turi;
+    }
+    return option.title || option.name || option.language_name || option.turi || option.id;
+  };
+
+  const getItemSummary = (item) => {
+    if (!item) {
+      return "-";
+    }
+
+    if (user?.role === "TAXI_OWNER") {
+      return item.phone_number || item.email || "Taxi xizmati";
+    }
+
+    if (user?.role === "GUIDE") {
+      return item.language || item.country || item.phone_number || "Gid profili";
+    }
+
+    return item.location || item.description || item.phone_number || "-";
+  };
+
+  const getItemMeta = (item) => {
+    if (!item) {
+      return [];
+    }
+
+    if (user?.role === "TAXI_OWNER") {
+      return [
+        item.transport_turi_detail?.turi,
+        item.phone_number,
+        item.email,
+      ].filter(Boolean);
+    }
+
+    if (user?.role === "GUIDE") {
+      return [
+        item.viloyat ? regions.find((region) => region.id === item.viloyat)?.name : "",
+        item.language,
+        item.country,
+        item.phone_number,
+      ].filter(Boolean);
+    }
+
+    return [
+      item.location,
+      item.phone_number,
+      item.email,
+      item.kunlar,
+    ].filter(Boolean);
+  };
+
   const appendGuideLanguage = (value) => {
     const nextLanguage = value.trim();
     if (!nextLanguage) {
@@ -269,6 +406,30 @@ function ProfilePage() {
       };
     });
     setLanguageInput("");
+  };
+
+  const handleCheckboxGroupChange = (name, nextValue, checked) => {
+    setForm((current) => {
+      const currentValues = normalizeCheckboxValues(current[name]);
+      return {
+        ...current,
+        [name]: checked
+          ? [...new Set([...currentValues, nextValue])]
+          : currentValues.filter((item) => item !== nextValue),
+      };
+    });
+  };
+
+  const handleMultiSelectToggle = (name, nextValue, checked) => {
+    setForm((current) => {
+      const currentValues = Array.isArray(current[name]) ? current[name] : [];
+      return {
+        ...current,
+        [name]: checked
+          ? [...new Set([...currentValues, nextValue])]
+          : currentValues.filter((item) => item !== nextValue),
+      };
+    });
   };
 
   const removeGuideLanguage = (languageName) => {
@@ -309,8 +470,61 @@ function ProfilePage() {
     }
   };
 
+  const handleCreateFeature = async () => {
+    const nextFeature = featureInput.trim();
+    if (!nextFeature) {
+      return;
+    }
+
+    const exists = features.find((item) => item.turi.toLowerCase() === nextFeature.toLowerCase());
+    if (exists) {
+      setFeatureInput("");
+      setForm((current) => {
+        const currentValue = current.xususiyat;
+        if (Array.isArray(currentValue)) {
+          return { ...current, xususiyat: [...new Set([...currentValue, exists.id])] };
+        }
+        return { ...current, xususiyat: exists.id };
+      });
+      return;
+    }
+
+    try {
+      const createdFeature = await createFeature({ turi: nextFeature });
+      setFeatures((current) => [createdFeature, ...current]);
+      setFeatureInput("");
+      setForm((current) => {
+        const currentValue = current.xususiyat;
+        if (Array.isArray(currentValue)) {
+          return { ...current, xususiyat: [...new Set([...currentValue, createdFeature.id])] };
+        }
+        return { ...current, xususiyat: createdFeature.id };
+      });
+      setMessageType("success");
+      setMessage("Yangi xususiyat qo'shildi.");
+    } catch (error) {
+      setMessageType("error");
+      setMessage(error.message || "Xususiyat qo'shishda xatolik.");
+    }
+  };
+
   const syncUploadedImagesFromItem = (item, currentConfig) => {
     if (!currentConfig?.imageField) {
+      setUploadedImageItems([]);
+      return;
+    }
+
+    if (currentConfig.directUpload) {
+      if (item?.image) {
+        setUploadedImageItems([
+          {
+            id: "direct-image",
+            title: "Profil rasmi",
+          },
+        ]);
+        return;
+      }
+
       setUploadedImageItems([]);
       return;
     }
@@ -353,6 +567,23 @@ function ProfilePage() {
     setMessage("");
 
     try {
+      if (config.directUpload) {
+        const [firstFile] = files;
+        setForm((current) => ({
+          ...current,
+          [config.imageField]: firstFile,
+        }));
+        setUploadedImageItems([
+          {
+            id: "direct-upload",
+            title: firstFile.name,
+          },
+        ]);
+        setMessageType("success");
+        setMessage("Rasm tayyorlandi.");
+        return;
+      }
+
       const uploaded = await Promise.all(
         files.map((file) => uploadImage(file, file.name.replace(/\.[^.]+$/, ""))),
       );
@@ -391,6 +622,15 @@ function ProfilePage() {
 
   const handleRemoveUploadedImage = (id) => {
     if (!config?.imageField) {
+      return;
+    }
+
+    if (config.directUpload) {
+      setForm((current) => ({
+        ...current,
+        [config.imageField]: "",
+      }));
+      setUploadedImageItems([]);
       return;
     }
 
@@ -508,7 +748,27 @@ function ProfilePage() {
     setMessage("");
 
     try {
-      const payload = Object.fromEntries(Object.entries(form).filter(([, value]) => value !== ""));
+      const payloadEntries = Object.entries(form)
+        .map(([key, value]) => [key, key === "kunlar" ? normalizeCheckboxValues(value).join(",") : value])
+        .filter(([key, value]) => {
+          if (config.directUpload && key === config.imageField && value && !(value instanceof File)) {
+            return false;
+          }
+
+          return value !== "" && (!Array.isArray(value) || value.length > 0);
+        });
+      const payload = config.directUpload
+        ? payloadEntries.reduce((formData, [key, value]) => {
+            if (value instanceof File) {
+              formData.append(key, value);
+            } else if (Array.isArray(value)) {
+              value.forEach((entry) => formData.append(key, entry));
+            } else {
+              formData.append(key, value);
+            }
+            return formData;
+          }, new FormData())
+        : Object.fromEntries(payloadEntries);
       const currentItem = config.single ? items[0] : items.find((item) => item.id === editingItemId) || null;
       const saved = currentItem
         ? await updateOwnedResource(config.resource, currentItem.id, payload)
@@ -567,6 +827,7 @@ function ProfilePage() {
     setForm({
       ...buildInitialForm(config.fields),
       ...item,
+      kunlar: normalizeCheckboxValues(item.kunlar),
     });
     setLanguageInput("");
     syncUploadedImagesFromItem(item, config);
@@ -713,12 +974,24 @@ function ProfilePage() {
             {config && (
               <>
                 <form className="profile-panel profile-form profile-panel-wide" onSubmit={handleCreate}>
-                  <h2>
-                    {config.single ? "Profilni to'ldirish" : editingItemId ? "Obyektni tahrirlash" : "Yangi qo'shish"}
-                  </h2>
+                  <h2>{config.sectionTitle || (config.single ? "Profilni to'ldirish" : "Asosiy ma'lumotlar")}</h2>
+                  <p className="profile-section-copy">
+                    {config.single
+                      ? "Profilingizni bir xil standartda to'ldiring va yangilab boring."
+                      : editingItemId
+                        ? "Quyidagi maydonlarni yangilab saqlang."
+                        : "Quyidagi maydonlarni to'ldirib yangi obyekt yarating."}
+                  </p>
                   <div className="profile-form-grid">
                     {config.fields.map((field) => (
-                      <label key={field.name} className={field.type === "textarea" ? "span-3" : ""}>
+                      <label
+                        key={field.name}
+                        className={[
+                          field.type === "textarea" ? "span-3" : "",
+                          field.type === "checkbox-group" ? "profile-field-panel" : "",
+                          field.type === "multiselect" ? "profile-field-panel" : "",
+                        ].filter(Boolean).join(" ")}
+                      >
                         {field.label}
                         {field.type === "textarea" ? (
                           <textarea
@@ -726,7 +999,34 @@ function ProfilePage() {
                             value={form[field.name] || ""}
                             onChange={handleChange}
                             required={field.required}
+                            placeholder={field.placeholder}
                           />
+                        ) : field.type === "checkbox-group" ? (
+                          <div className="profile-checkbox-group">
+                            {weekDays.map((day) => (
+                              <label key={day.value} className="profile-checkbox-option">
+                                <input
+                                  type="checkbox"
+                                  checked={normalizeCheckboxValues(form[field.name]).includes(day.value)}
+                                  onChange={(event) => handleCheckboxGroupChange(field.name, day.value, event.target.checked)}
+                                />
+                                <span>{day.label}</span>
+                              </label>
+                            ))}
+                          </div>
+                        ) : field.type === "multiselect" ? (
+                          <div className="profile-choice-list" role="group" aria-label={field.label}>
+                            {getOptionList(field.optionsKey).map((option) => (
+                              <label key={option.id} className="profile-choice-chip">
+                                <input
+                                  type="checkbox"
+                                  checked={Array.isArray(form[field.name]) && form[field.name].includes(option.id)}
+                                  onChange={(event) => handleMultiSelectToggle(field.name, option.id, event.target.checked)}
+                                />
+                                <span>{getOptionLabel(option, field.optionsKey)}</span>
+                              </label>
+                            ))}
+                          </div>
                         ) : field.type === "select" ? (
                           <select
                             name={field.name}
@@ -735,9 +1035,9 @@ function ProfilePage() {
                             required={field.required}
                           >
                             <option value="">Tanlang</option>
-                            {regions.map((region) => (
-                              <option key={region.id} value={region.id}>
-                                {region.name}
+                            {getOptionList(field.optionsKey).map((option) => (
+                              <option key={option.id} value={option.id}>
+                                {getOptionLabel(option, field.optionsKey)}
                               </option>
                             ))}
                           </select>
@@ -748,10 +1048,30 @@ function ProfilePage() {
                             value={form[field.name] || ""}
                             onChange={handleChange}
                             required={field.required}
+                            placeholder={field.placeholder}
                           />
                         )}
                       </label>
                     ))}
+
+                    {config.fields.some((field) => field.optionsKey === "features") && (
+                      <>
+                        <label className="span-2 profile-field-panel">
+                          Yangi xususiyat
+                          <input
+                            type="text"
+                            value={featureInput}
+                            onChange={(event) => setFeatureInput(event.target.value)}
+                            placeholder="Masalan: Wi-Fi"
+                          />
+                        </label>
+                        <div className="profile-language-actions profile-inline-action span-1">
+                          <button type="button" className="button button-dark small" onClick={handleCreateFeature}>
+                            Xususiyat qo'shish
+                          </button>
+                        </div>
+                      </>
+                    )}
 
                     {user.role === "GUIDE" && (
                       <>
@@ -804,7 +1124,7 @@ function ProfilePage() {
                   {config.imageField && (
                     <div className="profile-upload-block">
                       <label>
-                        {config.imageMode === "multiple" ? "Obyekt rasmlari" : "Obyekt rasmi"}
+                        {config.uploadLabel || (config.imageMode === "multiple" ? "Obyekt rasmlari" : "Obyekt rasmi")}
                         <input
                           type="file"
                           accept="image/*"
@@ -843,33 +1163,43 @@ function ProfilePage() {
                   {message && <p className={`form-message ${messageType}`}>{message}</p>}
                 </form>
 
-                {!config.single && (
-                  <div className="profile-panel">
-                    <h2>Mening obyektlarim</h2>
-                    {items.length > 0 ? (
-                      <div className="profile-items">
-                        {items.map((item) => (
-                          <article className="profile-item-card" key={item.id}>
-                            <div>
-                              <h3>{item.title || item.username || "Profil"}</h3>
-                              <p>{item.bio || item.location || item.description || item.phone_number || item.language || "-"}</p>
-                            </div>
-                            <div className="profile-item-actions">
-                              <button type="button" className="button button-dark small" onClick={() => handleEdit(item)}>
-                                Tahrirlash
-                              </button>
+                <div className="profile-panel">
+                  <h2>{config.listTitle || "Mening obyektlarim"}</h2>
+                  <p className="profile-section-copy">Barcha profillar va obyektlar bir xil preview formatida ko'rsatiladi.</p>
+                  {items.length > 0 ? (
+                    <div className="profile-items">
+                      {items.map((item) => (
+                        <article className="profile-item-card" key={item.id}>
+                          <div className="profile-item-copy">
+                            <h3>{item.title || item.username || "Profil"}</h3>
+                            <p>{getItemSummary(item)}</p>
+                            {getItemMeta(item).length > 0 && (
+                              <div className="profile-item-meta">
+                                {getItemMeta(item).map((entry) => (
+                                  <span key={`${item.id}-${entry}`} className="profile-item-chip">
+                                    {entry}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="profile-item-actions">
+                            <button type="button" className="button button-dark small" onClick={() => handleEdit(item)}>
+                              Tahrirlash
+                            </button>
+                            {!config.single && (
                               <button type="button" className="button button-ghost small" onClick={() => handleDelete(item.id)}>
                                 O'chirish
                               </button>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="empty-note">Hozircha ma'lumot yo'q.</p>
-                    )}
-                  </div>
-                )}
+                            )}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="empty-note">{config.emptyText || "Hozircha ma'lumot yo'q."}</p>
+                  )}
+                </div>
 
                 {user.role === "RESTAURANT_OWNER" && (
                   <>

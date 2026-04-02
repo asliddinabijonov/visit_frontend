@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { clearAuthSession, getStoredAuthUsername } from "../../api/visitApi";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 function Navbar({ mode, hideAuthActions = false }) {
@@ -24,7 +25,7 @@ function Navbar({ mode, hideAuthActions = false }) {
 
   useEffect(() => {
     const syncAuthUser = () => {
-      setAuthUser(window.localStorage.getItem("visit-auth-username") || "");
+      setAuthUser(getStoredAuthUsername());
     };
 
     syncAuthUser();
@@ -64,10 +65,7 @@ function Navbar({ mode, hideAuthActions = false }) {
   }, [isMenuOpen]);
 
   const handleLogout = () => {
-    window.localStorage.removeItem("visit-access-token");
-    window.localStorage.removeItem("visit-refresh-token");
-    window.localStorage.removeItem("visit-auth-username");
-    window.dispatchEvent(new Event("visit-auth-changed"));
+    clearAuthSession();
     setIsMenuOpen(false);
     navigate("/");
   };

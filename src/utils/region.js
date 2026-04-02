@@ -270,7 +270,7 @@ export function formatDetailText(value, fallback) {
 }
 
 export function getServiceDescription(item) {
-  return item?.description || item?.bio || "";
+  return item?.description || item?.title || "";
 }
 
 export function buildServiceFacts(type, item, t) {
@@ -303,16 +303,23 @@ export function buildServiceFacts(type, item, t) {
 
   if (type === "tours" && item.kind === "transport") {
     return [
-      { label: t("services.description"), value: formatDetailText(item.description, t("services.notProvided")) },
+      {
+        label: t("services.transportType"),
+        value: formatDetailText(item.transport_turi_detail?.turi, t("services.notProvided")),
+      },
       { label: t("services.phone"), value: formatDetailText(item.phone_number, t("services.notProvided")) },
       { label: t("services.email"), value: formatDetailText(item.email, t("services.notProvided")) },
       { label: t("services.date"), value: formatDetailText(item.date, t("services.notProvided")) },
+      {
+        label: t("services.features"),
+        value: formatDetailText(item.xususiyat_detail?.turi, t("services.notProvided")),
+      },
     ];
   }
 
   if (type === "tours" && item.kind === "guide") {
     return [
-      { label: t("services.description"), value: formatDetailText(getServiceDescription(item), t("services.notProvided")) },
+      { label: t("services.specialty"), value: formatDetailText(item.title, t("services.notProvided")) },
       { label: t("services.phone"), value: formatDetailText(item.phone_number, t("services.notProvided")) },
       { label: t("services.language"), value: formatDetailText(item.language, t("services.notProvided")) },
       { label: t("services.country"), value: formatDetailText(item.country, t("services.notProvided")) },
