@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { clearAuthSession, getStoredAuthUsername } from "../../api/visitApi";
+import { clearAuthSession } from "../../api/visitApi";
+import { useAuthUser } from "../../hooks/useAuthUser";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 function Navbar({ mode, hideAuthActions = false }) {
   const navigate = useNavigate();
   const { language, languages, setLanguage, t } = useLanguage();
-  const [authUser, setAuthUser] = useState("");
+  const authUser = useAuthUser();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const homeLinks = [
@@ -22,21 +23,6 @@ function Navbar({ mode, hideAuthActions = false }) {
     { label: t("nav.contact"), to: "/contact" },
   ];
   const links = mode === "home" ? homeLinks : regionLinks;
-
-  useEffect(() => {
-    const syncAuthUser = () => {
-      setAuthUser(getStoredAuthUsername());
-    };
-
-    syncAuthUser();
-    window.addEventListener("storage", syncAuthUser);
-    window.addEventListener("visit-auth-changed", syncAuthUser);
-
-    return () => {
-      window.removeEventListener("storage", syncAuthUser);
-      window.removeEventListener("visit-auth-changed", syncAuthUser);
-    };
-  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -124,10 +110,10 @@ function Navbar({ mode, hideAuthActions = false }) {
             </button>
             <div className={`nav-user-dropdown${isMenuOpen ? " open" : ""}`}>
               <Link to="/profile" className="nav-user-option" onClick={() => setIsMenuOpen(false)}>
-                Profil
+                {t("nav.profile")}
               </Link>
               <button type="button" className="nav-user-option danger" onClick={handleLogout}>
-                Logout
+                {t("nav.logout")}
               </button>
             </div>
           </div>

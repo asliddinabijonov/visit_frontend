@@ -2751,3 +2751,271 @@ button {
   border-radius: 20px;
   text-transform: capitalize;
 }
+
+/* ====================== TRIP PLANNER ====================== */
+.planner-meta {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.6fr 1.2fr;
+  gap: 16px;
+  align-items: end;
+}
+
+.planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planner-field > span {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.planner-field input,
+.planner-field select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.45);
+  color: #f7eed8;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.planner-field input:focus,
+.planner-field select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(217, 171, 99, 0.18);
+}
+
+.planner-field select option {
+  background: #0a0a0a;
+  color: #f7eed8;
+}
+
+.planner-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.planner-services {
+  display: grid;
+  gap: 18px;
+}
+
+.planner-hint {
+  color: rgba(255, 236, 204, 0.78);
+}
+
+.planner-region-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 6px;
+}
+
+.planner-region-head h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--gold-bright);
+}
+
+.planner-category h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.planner-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(217, 171, 99, 0.16);
+  border: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.planner-empty-cat {
+  color: rgba(255, 236, 204, 0.55);
+  font-style: italic;
+  margin: 4px 0 0;
+}
+
+.planner-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.planner-card {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--panel-solid);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.planner-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.planner-card.is-active {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(217, 171, 99, 0.32);
+}
+
+.planner-card-media {
+  height: 96px;
+}
+
+.planner-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.planner-card-body strong {
+  font-size: 0.95rem;
+  color: #f7eed8;
+}
+
+.planner-card-meta {
+  font-size: 0.8rem;
+  color: rgba(255, 236, 204, 0.65);
+}
+
+.planner-add {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* Right: the plan */
+.planner-plan {
+  position: sticky;
+  top: 18px;
+}
+
+.planner-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planner-plan-head h2 {
+  margin: 0;
+}
+
+.planner-plan-name {
+  margin: 6px 0 0;
+  color: var(--gold-bright);
+  font-style: italic;
+}
+
+.planner-plan-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  counter-reset: plan;
+}
+
+.planner-plan-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.planner-plan-icon {
+  font-size: 1.2rem;
+}
+
+.planner-plan-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.planner-plan-text strong {
+  font-size: 0.92rem;
+  color: #f7eed8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planner-plan-text em {
+  font-size: 0.76rem;
+  color: rgba(255, 236, 204, 0.6);
+  font-style: normal;
+}
+
+.planner-plan-remove {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.planner-plan-remove:hover {
+  background: rgba(192, 57, 43, 0.9);
+  color: #fff;
+  border-color: transparent;
+}
+
+.planner-clear {
+  margin-top: 14px;
+  width: 100%;
+}
+
+.planner-saved-note {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  color: rgba(255, 236, 204, 0.5);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .planner-layout {
+    grid-template-columns: 1fr;
+  }
+  .planner-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+  .planner-plan {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .planner-meta {
+    grid-template-columns: 1fr;
+  }
+}

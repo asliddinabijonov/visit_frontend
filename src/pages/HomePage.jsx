@@ -3,15 +3,16 @@ import { useNavigate } from "react-router-dom";
 import { fetchRegions } from "../api/visitApi";
 import StatusState from "../components/common/StatusState";
 import AppShell from "../components/layout/AppShell";
+import { useAuthUser } from "../hooks/useAuthUser";
 import { useLanguage } from "../i18n/LanguageContext";
 import { getOrbitRegions, slugifyRegionName } from "../utils/region";
 
 function HomePage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const authUser = useAuthUser();
   const [regions, setRegions] = useState([]);
   const [status, setStatus] = useState("loading");
-  const [authUser, setAuthUser] = useState("");
   const [activePanel, setActivePanel] = useState("");
 
   useEffect(() => {
@@ -51,21 +52,6 @@ function HomePage() {
 
     return () => {
       active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    const syncAuthUser = () => {
-      setAuthUser(window.localStorage.getItem("visit-auth-username") || "");
-    };
-
-    syncAuthUser();
-    window.addEventListener("storage", syncAuthUser);
-    window.addEventListener("visit-auth-changed", syncAuthUser);
-
-    return () => {
-      window.removeEventListener("storage", syncAuthUser);
-      window.removeEventListener("visit-auth-changed", syncAuthUser);
     };
   }, []);
 
@@ -171,7 +157,7 @@ function HomePage() {
               <button type="button" className="button button-primary large" onClick={() => handleHeroAction("explore")}>
                 {t("home.primaryCta")}
               </button>
-              <button type="button" className="button button-dark large" onClick={() => handleHeroAction("journey")}>
+              <button type="button" className="button button-dark large" onClick={() => navigate("/plan-trip")}>
                 <span className="play-icon" aria-hidden="true">
                   &gt;
                 </span>
